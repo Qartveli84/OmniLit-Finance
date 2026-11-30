@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>OmniLit Finance // Multi-Function DeFi on LitVM</title>
+<title>OmniLit Finance V3 // Real ERC-20, Oracle & Security on LitVM</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23172554'/%3E%3Cpolygon points='128,44 198,128 128,212 58,128' fill='none' stroke='%2322d3ee' stroke-width='12' stroke-linejoin='round'/%3E%3Ccircle cx='128' cy='128' r='26' fill='%23a855f7'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,6 @@ body{margin:0;min-height:100vh;font-family:'Space Grotesk',sans-serif;color:#f8f
 .mono{font-family:'JetBrains Mono',monospace}
 .wrap{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:24px 16px 70px}
 
-/* header */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:16px}
 .logo-wrap{position:relative;width:64px;height:64px;flex:none}
@@ -37,23 +36,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .btn-borrow{background:#7c3aed;color:#fff}
 button:hover:not(:disabled){opacity:.92}
 
-/* ticker */
 .ticker{overflow:hidden;border-radius:12px;margin-bottom:18px;background:var(--glass);border:1px solid var(--line);padding:10px 16px}
 .ticker div{display:flex;gap:36px;flex-wrap:wrap;font-size:11px;font-weight:700;letter-spacing:.08em;color:#cbd5e1}
 .ticker b{color:var(--c4)}.ticker em{font-style:normal;color:var(--c1)}
 
-/* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin-bottom:20px}
 .stat{position:relative;overflow:hidden;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:2px solid var(--c2)}
 .stat .k{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;display:flex;gap:7px;align-items:center}
 .stat .v{font-size:22px;font-weight:700;margin-top:8px}
 .stat .m{font-size:11px;margin-top:6px;font-weight:700;color:#cbd5e1}
 
-/* tabs */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tab-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
 
-/* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin-bottom:18px}
 .card{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:22px}
 .card h2{margin:0 0 6px;font-size:20px;font-weight:700}
@@ -90,23 +85,26 @@ select option{background:#090d1c;color:#fff}
           <circle cx="128" cy="128" r="26" fill="#22d3ee"/><circle cx="128" cy="128" r="11" fill="#050814"/></svg>
       </div>
       <div>
-        <span class="badge mono">LITVM LITEFORGE · CHAIN 4441</span>
-        <h1>OMNILIT FINANCE</h1>
-        <p class="sub">Unified DeFi Hub: Instant Swap, Liquidity Pools, Yield Staking, Governance & zkLink Relay</p>
+        <span class="badge mono">LITVM LITEFORGE · CHAIN 4441 · V3</span>
+        <h1>OMNILIT FINANCE V3</h1>
+        <p class="sub">Real ERC-20 oUSD · Live Price Oracle · ReentrancyGuard, Pausable & Slippage Protection</p>
       </div>
     </div>
-    <button type="button" class="btn-connect" id="connectBtn">Connect Wallet</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="btn-secondary" id="addTokenBtn">+ Add oUSD</button>
+      <button type="button" class="btn-connect" id="connectBtn">Connect Wallet</button>
+    </div>
   </div>
 
   <div class="ticker mono"><div>
-    <span>INSTANT SWAP <em>0.3% FEE</em></span><span>LIQUIDITY POOL</span><span>YIELD VAULT <b>18.5% APY</b></span><span>BORROW oUSD <em>65% LTV</em></span><span>GOVERNANCE VOTE</span><span>zkLINK RELAY</span>
+    <span>ERC-20 <em>oUSD</em></span><span>ORACLE <b id="tickerPrice">$85.00</b></span><span>SWAP FEE <em>0.3%</em></span><span>YIELD VAULT <b>18.5% APY</b></span><span>BORROW <em>65% LTV</em></span><span>PAUSABLE + REENTRANCY GUARD</span>
   </div></div>
 
   <div class="stats">
     <div class="stat">
-      <div class="k">Wallet zkLTC Balance</div>
+      <div class="k">Wallet Balances</div>
       <div class="v mono" id="balZkl">0.0000 zkLTC</div>
-      <div class="m mono">Protocol oUSD: <span id="balUsd">0.00</span></div>
+      <div class="m mono">ERC-20 oUSD: <span id="balUsd">0.000</span></div>
     </div>
     <div class="stat">
       <div class="k">LP Position</div>
@@ -119,9 +117,9 @@ select option{background:#090d1c;color:#fff}
       <div class="m mono" style="color:#86efac;">Yield: <span id="liveYield">0.00000 oUSD</span> (18.5% APY)</div>
     </div>
     <div class="stat">
-      <div class="k">Active Borrow & LTV</div>
-      <div class="v mono" id="borrowPos" style="color:#f0abfc;">0.00 oUSD</div>
-      <div class="m mono">Max Borrow: <span id="maxBorrow">0.00</span> oUSD</div>
+      <div class="k">Active Borrow & Oracle</div>
+      <div class="v mono" id="borrowPos" style="color:#f0abfc;">0.000 oUSD</div>
+      <div class="m mono">Max Borrow: <span id="maxBorrow">0.000</span> · Oracle: <span id="oraclePriceLabel">$85.00</span></div>
     </div>
   </div>
 
@@ -137,10 +135,10 @@ select option{background:#090d1c;color:#fff}
 
   <div class="grid">
     <div class="card module" data-mod="swap">
-      <h2>Instant Swap</h2>
-      <p>Convert zkLTC to oUSD with low slippage and transparent pricing.</p>
+      <h2>Instant Swap (Slippage Protected)</h2>
+      <p>Swap native zkLTC for real ERC-20 oUSD using live Oracle price and minimum output check.</p>
       <div class="box">
-        <div class="box-top"><span>You Pay</span><span class="mono">Rate: 1 zkLTC = 85 oUSD</span></div>
+        <div class="box-top"><span>You Pay</span><span class="mono" id="rateLabel">Oracle: 1 zkLTC = $85.00</span></div>
         <div class="box-row">
           <input type="number" id="swapAmt" class="mono" value="0.01" min="0.0001" step="0.01" />
           <span class="pill-tok mono">zkLTC</span>
@@ -148,7 +146,7 @@ select option{background:#090d1c;color:#fff}
       </div>
       <div class="arrow">↓</div>
       <div class="box">
-        <div class="box-top"><span>You Receive (0.3% fee)</span><span class="mono">oUSD</span></div>
+        <div class="box-top"><span>Est. Receive (0.3% fee)</span><span class="mono">ERC-20 oUSD</span></div>
         <div class="recv mono" id="swapQuote">0.8475 oUSD</div>
       </div>
       <div class="row-actions">
@@ -158,7 +156,7 @@ select option{background:#090d1c;color:#fff}
 
     <div class="card module" data-mod="pool">
       <h2>Liquidity Pool</h2>
-      <p>Provide or withdraw zkLTC liquidity to earn pool fee share.</p>
+      <p>Provide or withdraw zkLTC liquidity with proportional LP shares.</p>
       <div class="box">
         <div class="box-top"><span>Liquidity Amount</span><span class="mono">zkLTC Pool</span></div>
         <div class="box-row">
@@ -174,7 +172,7 @@ select option{background:#090d1c;color:#fff}
 
     <div class="card module" data-mod="stake">
       <h2>Yield Staking Vault</h2>
-      <p>Stake zkLTC for continuous yield accrual and collateral power.</p>
+      <p>Stake zkLTC to accrue 18.5% APY yield and unlock up to 65% LTV borrowing.</p>
       <div class="box">
         <div class="box-top"><span>Stake Amount</span><span class="mono" style="color:#86efac;">18.5% APY</span></div>
         <div class="box-row">
@@ -190,9 +188,9 @@ select option{background:#090d1c;color:#fff}
 
     <div class="card module" data-mod="borrow">
       <h2>Collateral Borrow & Repay</h2>
-      <p>Mint oUSD loans against staked zkLTC collateral (up to 65% LTV).</p>
+      <p>Mint real ERC-20 oUSD against staked zkLTC (up to 65% LTV) and burn on repay.</p>
       <div class="box">
-        <div class="box-top"><span>Loan Amount</span><span class="mono">Max LTV: 65%</span></div>
+        <div class="box-top"><span>Loan / Repay Amount</span><span class="mono">Max LTV: 65%</span></div>
         <div class="box-row">
           <input type="number" id="borrowAmt" class="mono" value="0.50" min="0.01" step="0.1" />
           <span class="pill-tok mono">oUSD</span>
@@ -206,7 +204,7 @@ select option{background:#090d1c;color:#fff}
 
     <div class="card module" data-mod="gov">
       <h2>Governance Vote</h2>
-      <p>Vote on-chain on protocol proposals or submit a new proposal.</p>
+      <p>Vote on-chain using staked zkLTC + ERC-20 oUSD balance, or create a proposal.</p>
       <div class="box">
         <div class="box-top"><span>Active Proposal</span><span class="mono" id="propCountLabel">ID #0</span></div>
         <div class="box-row">
@@ -221,7 +219,7 @@ select option{background:#090d1c;color:#fff}
       <div class="box" style="margin-top:12px;margin-bottom:0">
         <div class="box-top"><span>New Proposal Title</span><span class="mono">On-Chain</span></div>
         <div class="box-row">
-          <input type="text" id="newPropTitle" class="mono" placeholder="e.g. Set APY to 20%" />
+          <input type="text" id="newPropTitle" class="mono" placeholder="e.g. Increase Oracle max age to 48h" />
           <button type="button" class="btn-primary" id="createPropBtn">Create</button>
         </div>
       </div>
@@ -229,7 +227,7 @@ select option{background:#090d1c;color:#fff}
 
     <div class="card module" data-mod="zklink">
       <h2>zkLink Cross-Chain Relay</h2>
-      <p>Submit an on-chain zkLink route deposit & reference hash on LitVM 4441.</p>
+      <p>Record cross-chain relay route deposits and reference hash on LitVM 4441.</p>
       <div class="box">
         <div class="box-top"><span>Source Route</span><span class="mono">→ LitVM 4441</span></div>
         <div class="box-row">
@@ -256,12 +254,33 @@ select option{background:#090d1c;color:#fff}
   </div>
 
   <div class="card" style="margin-bottom:18px;">
-    <h2>Protocol Contract Configuration</h2>
-    <p>Set your deployed OmniLit DeFi contract address on LitVM LiteForge (Chain ID 4441).</p>
-    <div class="box" style="margin-bottom:0">
-      <div class="box-top"><span>Smart Contract Address</span><span class="mono">LitVM 4441</span></div>
+    <h2>V3 Security & Oracle Controls</h2>
+    <p>Update zkLTC/USD Oracle price (8 decimals, e.g. <code>8500000000</code> = $85.00) or pause/unpause VaultV3.</p>
+    <div class="box">
+      <div class="box-top"><span>New Oracle Price (8 decimals)</span><span class="mono">Owner Only</span></div>
       <div class="box-row">
-        <input type="text" id="contractInput" class="mono" placeholder="0x..." />
+        <input type="number" id="oraclePriceInput" class="mono" value="8500000000" step="100000000" />
+        <button type="button" class="btn-primary" id="updateOracleBtn">Update Price</button>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button type="button" class="btn-secondary" id="pauseVaultBtn" style="flex:1;">Pause Vault</button>
+      <button type="button" class="btn-secondary" id="unpauseVaultBtn" style="flex:1;">Unpause Vault</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <h2>V3 Contract Addresses (LitVM LiteForge · 4441)</h2>
+    <p>Active V3 contracts deployed on LitVM LiteForge Testnet.</p>
+    <div class="meta-list mono">
+      <div>VaultV3: <span id="vaultAddrLabel">0x4893e695fB9fECf76aB3aCA3c94Cdc3fB0CF322A</span></div>
+      <div>OmniUSD (oUSD): <span id="ousdAddrLabel">0x581e7313FF7AE28930184541e23d52A8FB118E44</span></div>
+      <div>PriceOracle: <span id="oracleAddrLabel">0xCb611bD48c1CD970F699e629D1FF2013DA19D4Db</span></div>
+    </div>
+    <div class="box" style="margin-bottom:0">
+      <div class="box-top"><span>Override VaultV3 Address</span><span class="mono">LitVM 4441</span></div>
+      <div class="box-row">
+        <input type="text" id="contractInput" class="mono" value="0x4893e695fB9fECf76aB3aCA3c94Cdc3fB0CF322A" />
         <button type="button" class="btn-secondary" id="saveContractBtn">Save</button>
       </div>
     </div>
@@ -270,28 +289,32 @@ select option{background:#090d1c;color:#fff}
   <div class="card" style="margin-bottom:18px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <div>
-        <h2 style="margin-bottom:4px;">Protocol Litepaper</h2>
-        <p style="margin-bottom:0;">OmniLitFinanceV2 on LitVM LiteForge Testnet (Chain ID 4441) — Swap, Liquidity, Yield Vault, Borrow, Governance & zkLink Relay.</p>
+        <h2 style="margin-bottom:4px;">Protocol Litepaper (V3)</h2>
+        <p style="margin-bottom:0;">OmniLit Finance V3 Architecture, Tokenomics, Oracle Pricing & Security Model on LitVM LiteForge (Chain ID 4441).</p>
       </div>
-      <button type="button" class="btn-secondary" id="toggleLitepaperBtn">Show Litepaper</button>
+      <button type="button" class="btn-secondary" id="toggleLitepaperBtn">Hide Litepaper</button>
     </div>
-    <div id="litepaperBody" class="hidden" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;line-height:1.65;color:#cbd5e1;">
-      <p><strong>Why We Built This:</strong> Most DeFi apps force you to jump between five different pages just to swap, stake, add liquidity, and borrow. OmniLit Finance puts core actions—plus on-chain governance voting and zkLink cross-chain relay tracking—into a single protocol on LitVM LiteForge (Chain ID 4441) inside one unified <code>UserVault</code> per wallet.</p>
-      <p><strong>How the Protocol Works:</strong> Users interact with native <code>zkLTC</code> and protocol-accounted <code>aUSD</code> (fixed at <code>1 zkLTC = 85 aUSD</code>), automatically syncing accrued yield on state updates:</p>
-      <ul class="meta-list" style="margin:8px 0 14px;padding-left:18px;">
-        <li><strong>1. Instant Swap (0.3% Fee):</strong> <code>swapZklForUsd()</code> converts native <code>zkLTC</code> to <code>aUSD</code> with a flat 0.3% fee (99.7% net at 1 zkLTC = 85 aUSD).</li>
-        <li><strong>2. Liquidity Pool:</strong> <code>addLiquidity()</code> and <code>removeLiquidity(uint256 lpAmount)</code> supply and withdraw <code>zkLTC</code> liquidity via <code>lpShares</code>.</li>
-        <li><strong>3. Yield Staking Vault (18.5% APY):</strong> <code>stakeZkl()</code> and <code>claimYield()</code> accrue yield continuously at 18.5% APY and claim it into <code>aUSD</code>.</li>
-        <li><strong>4. Collateral Borrowing (65% Max LTV):</strong> <code>borrowUsd(uint256 aUsdAmount)</code> and <code>repayUsd(uint256 aUsdAmount)</code> borrow up to 65% LTV against staked <code>zkLTC</code>.</li>
-        <li><strong>5. Governance Vote:</strong> <code>createProposal(...)</code> and <code>vote(uint256 proposalId, bool support)</code> create proposals and cast on-chain YES/NO votes.</li>
-        <li><strong>6. zkLink Cross-Chain Relay:</strong> <code>relayFromZkLink(string sourceChain, bytes32 txRef)</code> records cross-chain relay deposits from zkLink Nova, zkLink X, Ethereum Sepolia, and Arbitrum.</li>
-        <li><strong>7. Single-Call Vault Snapshot:</strong> <code>getVaultState(address user)</code> returns full vault balances, yield, borrow limits, and proposal count in one RPC call.</li>
+    <div id="litepaperBody" style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;line-height:1.7;color:#cbd5e1;">
+      <p><strong>1. Thesis & Problem:</strong> Standard DeFi apps split swaps, liquidity, yield staking, borrowing, and governance across separate interfaces or rely on unverified mock balances. OmniLit Finance V3 unifies these workflows on <strong>LitVM LiteForge Testnet (Chain ID 4441)</strong> around native <strong>zkLTC</strong>, a real <strong>ERC-20 oUSD</strong> token, and a dedicated <strong>OmniPriceOracle</strong>.</p>
+      <p><strong>2. Core Protocol Modules:</strong></p>
+      <ul class="meta-list" style="margin:8px 0 14px;padding-left:18px;gap:8px;">
+        <li><strong>Instant Swap (0.30% Fee + Slippage Guard):</strong> Users send native <code>zkLTC</code> to <code>swapZklForUsd(minOutUsd)</code>. Pricing reads the live 8-decimal feed from <code>OmniPriceOracle</code>, deducts a <code>0.30%</code> fee, enforces <code>minOutUsd</code> slippage protection, and mints real <code>oUSD</code> to the caller.</li>
+        <li><strong>Liquidity Pool:</strong> <code>addLiquidity()</code> and <code>removeLiquidity(lpAmount)</code> pool native <code>zkLTC</code> and track proportional LP shares in <code>OmniLitVaultV3</code>.</li>
+        <li><strong>Yield Staking Vault (18.5% APY):</strong> <code>stakeZkl()</code> locks collateral and accrues yield over time based on Oracle USD valuation; <code>claimYield()</code> mints accrued yield as <code>oUSD</code>.</li>
+        <li><strong>Collateralized Borrow & Repay (65% Max LTV):</strong> Staked <code>zkLTC</code> supports borrowing up to <code>65%</code> LTV in <code>oUSD</code> via <code>borrowUsd(oUsdAmount)</code>; <code>repayUsd(oUsdAmount)</code> reduces debt and burns <code>oUSD</code> from the wallet.</li>
+        <li><strong>Governance & zkLink Relay:</strong> Proposal creation (<code>createProposal</code>) and weighted voting (<code>vote</code>) run on-chain, while <code>relayFromZkLink(sourceChain, txRef)</code> logs cross-chain relay deposits into the pool.</li>
       </ul>
-      <p style="margin-bottom:8px;"><strong>Key Numbers:</strong> Rate: <code>1 zkLTC = 85 aUSD</code> · Swap Fee: <code>0.3%</code> · Staking APY: <code>18.5%</code> · Max LTV: <code>65%</code> · Chain ID: <code>4441</code> · RPC: <code>https://rpc.testnet.liteforge.zeeve.net/</code> · Explorer: <code>https://explorer.testnet.liteforge.zeeve.net</code></p>
-      <p style="margin-bottom:0;"><strong>Things to Keep in Mind:</strong> LitVM LiteForge Testnet (4441) build; <code>aUSD</code> is an internal ledger balance inside <code>UserVault</code> (not a separate ERC-20); 85 aUSD/zkLTC rate is hardcoded for deterministic testnet behavior; staked <code>zkLTC</code> acts as yield/borrow collateral base while LP shares can be withdrawn via <code>removeLiquidity</code>.</p>
+      <p><strong>3. Security & Risk Controls:</strong> <code>OmniLitVaultV3</code> uses <code>ReentrancyGuard</code>, <code>Pausable</code> circuit breakers, and <code>Ownable</code> controls. <code>OmniPriceOracle</code> validates positive prices and rejects stale data older than <code>maxPriceAge</code> (default <code>24 hours</code>). Because <code>oUSD</code> is minted by the vault under <code>MINTER_ROLE</code> on a testnet, users should treat testnet balances and Oracle updates strictly as experimental testnet operations.</p>
+      <p><strong>5. Future Directions (Subject to Testing & Iteration):</strong></p>
+      <ul class="meta-list" style="margin:8px 0 14px;padding-left:18px;gap:8px;">
+        <li><strong>V3 Testnet Baseline:</strong> Core swap, LP, staking, borrowing, governance, and zkLink relay flows running on LitVM LiteForge (Chain ID 4441).</li>
+        <li><strong>Oracle & Risk Hardening:</strong> Automated price feed updates, expanded unit/integration tests, and stricter collateral/risk checks.</li>
+        <li><strong>Future Modules:</strong> Potential liquidation/health-factor logic and UX improvements guided by ongoing testing.</li>
+      </ul>      <p style="margin-bottom:0;"><strong>4. Deployed V3 Contracts (Chain ID 4441):</strong><br/>
+      VaultV3: <code>0x4893e695fB9fECf76aB3aCA3c94Cdc3fB0CF322A</code> · OmniUSD (<code>oUSD</code>): <code>0x581e7313FF7AE28930184541e23d52A8FB118E44</code> · PriceOracle: <code>0xCb611bD48c1CD970F699e629D1FF2013DA19D4Db</code></p>
     </div>
   </div>
-  <div class="log-bar mono" id="statusBar">OmniLit Finance initialized for LitVM LiteForge (Chain ID 4441). Connect wallet to interact.</div>
+  <div class="log-bar mono" id="statusBar">OmniLit Finance V3 ready on LitVM LiteForge (Chain ID 4441).</div>
 </div>
 
 <script>
@@ -306,41 +329,52 @@ const CHAIN_PARAMS = {
   blockExplorerUrls: [EXPLORER]
 };
 
-const ABI = [
-  "function swapZklForUsd() payable",
+const OUSD_ADDR = "0x581e7313FF7AE28930184541e23d52A8FB118E44";
+const ORACLE_ADDR = "0xCb611bD48c1CD970F699e629D1FF2013DA19D4Db";
+let contractAddr = "0x4893e695fB9fECf76aB3aCA3c94Cdc3fB0CF322A";
+
+const VAULT_ABI = [
+  "function swapZklForUsd(uint256 minOutUsd) payable",
   "function addLiquidity() payable",
   "function removeLiquidity(uint256 lpAmount)",
   "function stakeZkl() payable",
   "function claimYield()",
-  "function borrowUsd(uint256 aUsdAmount)",
-  "function repayUsd(uint256 aUsdAmount)",
+  "function borrowUsd(uint256 oUsdAmount)",
+  "function repayUsd(uint256 oUsdAmount)",
   "function createProposal(string title, uint256 durationSeconds) returns (uint256)",
   "function vote(uint256 proposalId, bool support)",
   "function proposalCount() view returns (uint256)",
   "function getProposal(uint256 proposalId) view returns (uint256 id, string title, uint256 yesVotes, uint256 noVotes, uint256 deadline, address proposer)",
   "function relayFromZkLink(string sourceChain, bytes32 txRef) payable",
   "function totalBridgedZkLink() view returns (uint256)",
-  "function getVaultState(address user) view returns (uint256 aUsdBalance, uint256 lpShares, uint256 stakedZkl, uint256 liveYield, uint256 borrowedUsd, uint256 maxBorrowUsd, uint256 aiSignalsLogged)",
-  "function totalPoolZkl() view returns (uint256)"
+  "function getVaultState(address user) view returns (uint256 walletOusdBalance, uint256 lpShares, uint256 stakedZkl, uint256 liveYield, uint256 borrowedUsd, uint256 maxBorrowUsd, uint256 currentOraclePrice)",
+  "function totalPoolZkl() view returns (uint256)",
+  "function pause()",
+  "function unpause()"
 ];
 
-let contractAddr = "0x0D977b70A7c8DeDabeE26f84384D65228084Dfd4";
-localStorage.setItem("omnilit_contract", contractAddr);
+const ORACLE_ABI = [
+  "function getLatestPrice() view returns (uint256)",
+  "function updatePrice(int256 newPrice)"
+];
+
 const contractInput = document.getElementById("contractInput");
 contractInput.value = contractAddr;
 
 const providerRead = new ethers.JsonRpcProvider(RPC_URL);
 let userAddr = null;
 let loadedProposals = [];
+let currentPriceUsd = 85.0;
 
 function setStatus(msg) { document.getElementById("statusBar").innerHTML = msg; }
 
 function updateQuote() {
   const v = Math.max(0, Number(document.getElementById("swapAmt").value) || 0);
-  document.getElementById("swapQuote").innerText = `${(v * 85 * 0.997).toFixed(4)} oUSD`;
+  const est = v * currentPriceUsd * 0.997;
+  document.getElementById("swapQuote").innerText = `${est.toFixed(4)} oUSD`;
+  document.getElementById("rateLabel").innerText = `Oracle: 1 zkLTC = $${currentPriceUsd.toFixed(2)}`;
 }
 document.getElementById("swapAmt").addEventListener("input", updateQuote);
-updateQuote();
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -357,38 +391,37 @@ document.getElementById("saveContractBtn").addEventListener("click", () => {
   const val = contractInput.value.trim();
   if (!ethers.isAddress(val)) { setStatus("Invalid EVM contract address."); return; }
   contractAddr = val;
-  localStorage.setItem("omnilit_contract", contractAddr);
-  setStatus(`Saved OmniLit contract: ${contractAddr}`);
-  document.getElementById("toggleLitepaperBtn").addEventListener("click", () => {
-  const body = document.getElementById("litepaperBody");
-  const btn = document.getElementById("toggleLitepaperBtn");
-  const isHidden = body.classList.toggle("hidden");
-  btn.innerText = isHidden ? "Show Litepaper" : "Hide Litepaper";
-});
-refreshState();
+  document.getElementById("vaultAddrLabel").innerText = contractAddr;
+  setStatus(`Saved VaultV3 contract: ${contractAddr}`);
+  refreshState();
 });
 
 function renderSelectedProposal() {
   const sel = document.getElementById("proposalSelect");
-  const idx = Number(sel.value || 0);
-  const p = loadedProposals[idx];
+  const pid = Number(sel.value || 0);
+  const p = loadedProposals.find(x => x.id === pid) || loadedProposals[0];
   if (!p) {
     document.getElementById("propCountLabel").innerText = "ID #0";
     document.getElementById("proposalStats").innerText = "YES: 0 · NO: 0";
     return;
   }
   document.getElementById("propCountLabel").innerText = `ID #${p.id}`;
-  const yesFmt = Number(ethers.formatEther(p.yesVotes)).toFixed(2);
-  const noFmt = Number(ethers.formatEther(p.noVotes)).toFixed(2);
-  document.getElementById("proposalStats").innerText = `YES: ${yesFmt} · NO: ${noFmt}`;
+  document.getElementById("proposalStats").innerText = `YES: ${Number(ethers.formatEther(p.yesVotes)).toFixed(2)} · NO: ${Number(ethers.formatEther(p.noVotes)).toFixed(2)}`;
 }
 
 document.getElementById("proposalSelect").addEventListener("change", renderSelectedProposal);
 
 async function refreshState() {
   try {
+    const oracleRead = new ethers.Contract(ORACLE_ADDR, ORACLE_ABI, providerRead);
+    const p8 = await oracleRead.getLatestPrice();
+    currentPriceUsd = Number(p8) / 1e8;
+    document.getElementById("oraclePriceLabel").innerText = `$${currentPriceUsd.toFixed(2)}`;
+    document.getElementById("tickerPrice").innerText = `$${currentPriceUsd.toFixed(2)}`;
+    updateQuote();
+
     if (ethers.isAddress(contractAddr)) {
-      const cRead = new ethers.Contract(contractAddr, ABI, providerRead);
+      const cRead = new ethers.Contract(contractAddr, VAULT_ABI, providerRead);
       const [pool, bridged, count] = await Promise.all([
         cRead.totalPoolZkl(),
         cRead.totalBridgedZkLink(),
@@ -427,66 +460,122 @@ async function refreshState() {
   } catch (_) {}
 }
 
+function getEthereumProviders() {
+  const list = [];
+  if (window.ethereum) {
+    if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+      for (const p of window.ethereum.providers) {
+        if (p && !list.includes(p)) list.push(p);
+      }
+    }
+    if (!list.includes(window.ethereum)) list.push(window.ethereum);
+  }
+  return list;
+}
+
 async function ensureSigner() {
-  if (!window.ethereum) throw new Error("No EVM wallet detected.");
-  const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
-  if (!accs || !accs.length) throw new Error("Wallet access denied.");
-  const cid = await window.ethereum.request({ method: "eth_chainId" });
-  if (String(cid).toLowerCase() !== CHAIN_HEX) {
+  const providers = getEthereumProviders();
+  if (!providers.length) throw new Error("No EVM wallet detected.");
+
+  let eth = null;
+  let accs = [];
+  let lastErr = null;
+
+  for (const p of providers) {
     try {
-      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
+      let existing = await p.request({ method: "eth_accounts" });
+      if (Array.isArray(existing) && existing.length > 0) {
+        eth = p;
+        accs = existing;
+        break;
+      }
+      const reqAccs = await p.request({ method: "eth_requestAccounts" });
+      if (Array.isArray(reqAccs) && reqAccs.length > 0) {
+        eth = p;
+        accs = reqAccs;
+        break;
+      }
     } catch (e) {
-      if (e.code === 4902 || String(e.message).includes("Unrecognized chain")) {
-        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [CHAIN_PARAMS] });
-      } else { throw e; }
+      lastErr = e;
     }
   }
-  const bProvider = new ethers.BrowserProvider(window.ethereum);
+
+  if (!eth || !accs.length) {
+    const msg = lastErr?.shortMessage || lastErr?.message || "Wallet must have at least one unlocked account. Please unlock MetaMask.";
+    throw new Error(msg);
+  }
+
+  const cid = await eth.request({ method: "eth_chainId" });
+  if (String(cid).toLowerCase() !== CHAIN_HEX) {
+    try {
+      await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
+    } catch (e) {
+      if (e.code === 4902 || String(e.message).includes("Unrecognized chain")) {
+        await eth.request({ method: "wallet_addEthereumChain", params: [CHAIN_PARAMS] });
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  const bProvider = new ethers.BrowserProvider(eth);
   const signer = await bProvider.getSigner();
   userAddr = await signer.getAddress();
+
   const cBtn = document.getElementById("connectBtn");
   cBtn.innerText = `${userAddr.slice(0, 6)}...${userAddr.slice(-4)}`;
   cBtn.classList.add("ok");
-  await document.getElementById("toggleLitepaperBtn").addEventListener("click", () => {
-  const body = document.getElementById("litepaperBody");
-  const btn = document.getElementById("toggleLitepaperBtn");
-  const isHidden = body.classList.toggle("hidden");
-  btn.innerText = isHidden ? "Show Litepaper" : "Hide Litepaper";
-});
-refreshState();
+
+  refreshState();
   return signer;
 }
 
 async function runTx(actionName, fn) {
-  if (!ethers.isAddress(contractAddr)) { setStatus("Please enter a valid OmniLit contract address first."); return; }
+  if (!ethers.isAddress(contractAddr)) { setStatus("Please enter a valid VaultV3 contract address first."); return; }
   try {
     const signer = await ensureSigner();
-    const contract = new ethers.Contract(contractAddr, ABI, signer);
+    const contract = new ethers.Contract(contractAddr, VAULT_ABI, signer);
     setStatus(`Confirm ${actionName} in wallet...`);
-    const tx = await fn(contract);
+    const tx = await fn(contract, signer);
     setStatus(`Pending ${actionName}... <a href="${EXPLORER}/tx/${tx.hash}" target="_blank">View Tx ↗</a>`);
     await tx.wait();
-    await document.getElementById("toggleLitepaperBtn").addEventListener("click", () => {
-  const body = document.getElementById("litepaperBody");
-  const btn = document.getElementById("toggleLitepaperBtn");
-  const isHidden = body.classList.toggle("hidden");
-  btn.innerText = isHidden ? "Show Litepaper" : "Hide Litepaper";
-});
-refreshState();
+    refreshState();
     setStatus(`✅ ${actionName} confirmed! <a href="${EXPLORER}/tx/${tx.hash}" target="_blank">Explorer ↗</a>`);
   } catch (e) { setStatus(`${actionName} error: ` + (e.shortMessage || e.message)); }
 }
 
+document.getElementById("addTokenBtn").addEventListener("click", async () => {
+  try {
+    const providers = getEthereumProviders();
+    if (!providers.length) { setStatus("No EVM wallet detected."); return; }
+    await providers[0].request({
+      method: "wallet_watchAsset",
+      params: {
+        type: "ERC20",
+        options: { address: OUSD_ADDR, symbol: "oUSD", decimals: 18 }
+      }
+    });
+    setStatus("oUSD ERC-20 token prompt sent to wallet.");
+  } catch (e) {
+    setStatus("Add token error: " + (e.shortMessage || e.message));
+  }
+});
+
 document.getElementById("connectBtn").addEventListener("click", async () => {
+  setStatus("Connecting wallet...");
   try {
     await ensureSigner();
-    setStatus(`Connected ${userAddr.slice(0, 6)}...${userAddr.slice(-4)} on LitVM 4441.`);
-  } catch (e) { setStatus("Connect error: " + (e.shortMessage || e.message)); }
+    setStatus(`Connected ${userAddr.slice(0, 6)}...${userAddr.slice(-4)} on LitVM 4441 (V3).`);
+  } catch (e) {
+    setStatus("Connect error: " + (e.shortMessage || e.message));
+  }
 });
 
 document.getElementById("swapBtn").addEventListener("click", () => {
   const a = String(Math.max(0.0001, Number(document.getElementById("swapAmt").value) || 0.01));
-  runTx("Swap", c => c.swapZklForUsd({ value: ethers.parseEther(a) }));
+  const estNet = Number(a) * currentPriceUsd * 0.997;
+  const minOutWei = ethers.parseEther((estNet * 0.98).toFixed(6)); // 2% slippage tolerance
+  runTx("Swap", c => c.swapZklForUsd(minOutWei, { value: ethers.parseEther(a) }));
 });
 document.getElementById("addLpBtn").addEventListener("click", () => {
   const a = String(Math.max(0.0001, Number(document.getElementById("lpAmt").value) || 0.01));
@@ -528,6 +617,24 @@ document.getElementById("zkRelayBtn").addEventListener("click", () => {
   const ref = ethers.keccak256(ethers.toUtf8Bytes(`${route}-${Date.now()}-${amt}`));
   runTx(`zkLink Relay (${route})`, c => c.relayFromZkLink(route, ref, { value: ethers.parseEther(amt) }));
 });
+
+document.getElementById("updateOracleBtn").addEventListener("click", async () => {
+  const rawPrice = Number(document.getElementById("oraclePriceInput").value);
+  if (!rawPrice || rawPrice <= 0) { setStatus("Enter a valid positive 8-decimal Oracle price."); return; }
+  try {
+    const signer = await ensureSigner();
+    const oracleWrite = new ethers.Contract(ORACLE_ADDR, ORACLE_ABI, signer);
+    setStatus("Confirm Oracle price update in wallet...");
+    const tx = await oracleWrite.updatePrice(BigInt(Math.floor(rawPrice)));
+    setStatus(`Pending Oracle update... <a href="${EXPLORER}/tx/${tx.hash}" target="_blank">View Tx ↗</a>`);
+    await tx.wait();
+    refreshState();
+    setStatus(`✅ Oracle price updated! <a href="${EXPLORER}/tx/${tx.hash}" target="_blank">Explorer ↗</a>`);
+  } catch (e) { setStatus("Oracle error: " + (e.shortMessage || e.message)); }
+});
+
+document.getElementById("pauseVaultBtn").addEventListener("click", () => runTx("Pause Vault", c => c.pause()));
+document.getElementById("unpauseVaultBtn").addEventListener("click", () => runTx("Unpause Vault", c => c.unpause()));
 
 document.getElementById("toggleLitepaperBtn").addEventListener("click", () => {
   const body = document.getElementById("litepaperBody");
