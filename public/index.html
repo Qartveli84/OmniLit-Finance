@@ -182,6 +182,7 @@ select option{background:#090d1c;color:#fff}
       </div>
       <div class="row-actions">
         <button type="button" class="btn-secondary" id="stakeBtn" style="flex:1;">Stake zkLTC</button>
+        <button type="button" class="btn-secondary" id="unstakeBtn" style="flex:1;">Unstake</button>
         <button type="button" class="btn-yield" id="claimBtn" style="flex:1;">Claim Yield</button>
       </div>
     </div>
@@ -331,13 +332,14 @@ const CHAIN_PARAMS = {
 
 const OUSD_ADDR = "0x581e7313FF7AE28930184541e23d52A8FB118E44";
 const ORACLE_ADDR = "0xCb611bD48c1CD970F699e629D1FF2013DA19D4Db";
-let contractAddr = "0x4893e695fB9fECf76aB3aCA3c94Cdc3fB0CF322A";
+let contractAddr = "0x89CCc41854709FB1102121A776713d3f4B6117d1";
 
 const VAULT_ABI = [
   "function swapZklForUsd(uint256 minOutUsd) payable",
   "function addLiquidity() payable",
   "function removeLiquidity(uint256 lpAmount)",
   "function stakeZkl() payable",
+  "function unstakeZkl(uint256 amount)",
   "function claimYield()",
   "function borrowUsd(uint256 oUsdAmount)",
   "function repayUsd(uint256 oUsdAmount)",
@@ -345,7 +347,7 @@ const VAULT_ABI = [
   "function vote(uint256 proposalId, bool support)",
   "function proposalCount() view returns (uint256)",
   "function getProposal(uint256 proposalId) view returns (uint256 id, string title, uint256 yesVotes, uint256 noVotes, uint256 deadline, address proposer)",
-  "function relayFromZkLink(string sourceChain, bytes32 txRef) payable",
+  "function relayFromZkLink(string sourceChain, string txRef) payable",
   "function totalBridgedZkLink() view returns (uint256)",
   "function getVaultState(address user) view returns (uint256 walletOusdBalance, uint256 lpShares, uint256 stakedZkl, uint256 liveYield, uint256 borrowedUsd, uint256 maxBorrowUsd, uint256 currentOraclePrice)",
   "function totalPoolZkl() view returns (uint256)",
@@ -433,8 +435,8 @@ async function refreshState() {
       const totalProps = Number(count);
       const items = [];
       for (let i = 0; i < Math.min(totalProps, 25); i++) {
-        const pr = await cRead.getProposal(i);
-        items.push({ id: Number(pr[0]), title: pr[1], yesVotes: pr[2], noVotes: pr[3] });
+        let pr = null; try { pr = await cRead.getProposal(i); } catch (pErr) { console.warn("getProposal skipped:", pErr.shortMessage || pErr.message); }
+        if (pr) items.push({ id: Number(pr[0]), title: pr[1], yesVotes: pr[2], noVotes: pr[3] });
       }
       loadedProposals = items;
       const sel = document.getElementById("proposalSelect");
@@ -457,7 +459,7 @@ async function refreshState() {
       const bal = await providerRead.getBalance(userAddr);
       document.getElementById("balZkl").innerText = `${Number(ethers.formatEther(bal)).toFixed(4)} zkLTC`;
     }
-  } catch (_) {}
+  } catch (err) { console.warn("refreshState error:", err); }
 }
 
 function getEthereumProviders() {
@@ -589,6 +591,10 @@ document.getElementById("stakeBtn").addEventListener("click", () => {
   const a = String(Math.max(0.0001, Number(document.getElementById("stakeAmt").value) || 0.02));
   runTx("Stake zkLTC", c => c.stakeZkl({ value: ethers.parseEther(a) }));
 });
+document.getElementById("unstakeBtn").addEventListener("click", () => {
+  const a = String(Math.max(0.0001, Number(document.getElementById("stakeAmt").value) || 0.02));
+  runTx("Unstake zkLTC", c => c.unstakeZkl(ethers.parseEther(a)));
+});
 document.getElementById("claimBtn").addEventListener("click", () => { runTx("Claim Yield", c => c.claimYield()); });
 document.getElementById("borrowBtn").addEventListener("click", () => {
   const a = String(Math.max(0.01, Number(document.getElementById("borrowAmt").value) || 0.5));
@@ -647,3 +653,4 @@ setInterval(refreshState, 10000);
 </script>
 </body>
 </html>
+
