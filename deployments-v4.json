@@ -1,0 +1,8 @@
+{
+  "network": "litvm_testnet",
+  "chainId": 4441,
+  "omniUSD": "0x581e7313FF7AE28930184541e23d52A8FB118E44",
+  "priceOracle": "0xCb611bD48c1CD970F699e629D1FF2013DA19D4Db",
+  "omniLitVaultV4": "0xCd28b29A920D4a7152ADDc67feae3cb5DF305588",
+  "deployedAt": "2026-12-01T04:14:36.265Z"
+}
